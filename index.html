@@ -1,932 +1,384 @@
 <!DOCTYPE html>
-<html lang="de" class="light">
+<html lang="de" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vermögens-Tracker | Privat & Lokal</title>
-    
-    <!-- Google Font: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        slate: {
-                            850: '#151e2e',
-                            900: '#0f172a',
-                            950: '#020617',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    
-    <!-- Chart.js für das interaktive Donut-Diagramm -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    <!-- Font Awesome für saubere Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
-    <style>
-        /* Sanfte Übergänge für Dark/Light Mode */
-        body {
-            transition: background-color 0.25s ease, color 0.25s ease;
-        }
-        /* Dezente Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(148, 163, 184, 0.4);
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(148, 163, 184, 0.6);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vermögens-Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased">
-
-    <!-- Top Navigation / Header -->
-    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <!-- Logo / Titel -->
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-sm">
-                    <i class="fa-solid fa-wallet text-base"></i>
-                </div>
-                <div>
-                    <h1 class="text-lg font-bold tracking-tight leading-none">Vermögens-Tracker</h1>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
-                        <i class="fa-solid fa-shield-halved text-emerald-500"></i> 100% lokal im Browser
-                    </p>
-                </div>
-            </div>
-
-            <!-- Aktionen -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <button onclick="openGoldPriceModal()" title="Globalen Goldpreis anpassen"
-                    class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/50 border border-amber-200/80 dark:border-amber-800/60 transition">
-                    <i class="fa-solid fa-coins"></i>
-                    <span class="hidden sm:inline">Gold:</span>
-                    <span id="headerGoldPrice" class="font-semibold">85,00 €/g</span>
-                </button>
-
-                <button onclick="openAssetModal()"
-                    class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 shadow-sm transition">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>Eintrag</span>
-                </button>
-
-                <button onclick="toggleTheme()" title="Design wechseln"
-                    class="w-9 h-9 rounded-xl flex items-center justify-center border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-                    <i id="themeIcon" class="fa-solid fa-moon"></i>
-                </button>
-            </div>
-        </div>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors">
+  <div class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Vermögens-Tracker</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400">
+          Lokal &amp; privat in deinem Browser gespeichert · Goldpreis per MetalpriceAPI
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="refreshGoldBtn" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium transition">
+          Goldpreis aktualisieren
+        </button>
+        <button id="exportBtn" class="px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-sm font-medium transition">
+          JSON Export
+        </button>
+        <label class="px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-sm font-medium cursor-pointer transition">
+          JSON Import
+          <input id="importInput" type="file" accept=".json" class="hidden" />
+        </label>
+        <button id="themeToggle" class="px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-sm font-medium transition">
+          ☀️ / 🌙
+        </button>
+      </div>
     </header>
 
-    <!-- Hauptbereich -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <!-- Übersicht -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+        <div class="text-sm text-slate-500 dark:text-slate-400">Gesamtvermögen</div>
+        <div id="totalWealth" class="text-3xl font-bold mt-1">0,00 €</div>
+      </div>
 
-        <!-- Obere Zeile: KPI-Card + Donut-Diagramm -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
-            <!-- Gesamtvermögen KPI -->
-            <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Gesamtvermögen</span>
-                        <span id="totalAssetsCount" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">
-                            0 Einträge
-                        </span>
-                    </div>
-                    <div id="totalWealth" class="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white my-2">
-                        0,00 €
-                    </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        Inkl. tagesaktuell berechnetem Goldwert basierend auf deinem festgelegten Grammpreis.
-                    </p>
-                </div>
-
-                <!-- Schnelle Aktionen (Backup / Import / Reset) -->
-                <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2">
-                    <button onclick="exportData()"
-                        class="flex-1 min-w-[100px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
-                        <i class="fa-solid fa-download"></i> JSON Export
-                    </button>
-                    <label class="flex-1 min-w-[100px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
-                        <i class="fa-solid fa-upload"></i> JSON Import
-                        <input type="file" id="importFile" accept=".json" onchange="importData(event)" class="hidden">
-                    </label>
-                    <button onclick="openResetModal()"
-                        class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-900/40 transition"
-                        title="Alle Daten zurücksetzen">
-                        <i class="fa-solid fa-rotate-left"></i> Reset
-                    </button>
-                </div>
-            </div>
-
-            <!-- Donut Diagramm -->
-            <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-base font-semibold">Aufteilung nach Anlageklasse</h2>
-                    <span class="text-xs text-slate-500 dark:text-slate-400">Interaktiv</span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
-                    <div class="relative h-56 w-full flex items-center justify-center">
-                        <canvas id="wealthChart"></canvas>
-                        <div id="emptyChartMessage" class="hidden absolute inset-0 flex items-center justify-center text-sm text-slate-400">
-                            Keine Daten vorhanden
-                        </div>
-                    </div>
-                    <div id="chartLegend" class="space-y-2.5 text-sm">
-                        <!-- Dynamisch befüllt durch JS -->
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Kategorie-Übersicht als Karten -->
-        <section>
-            <div class="flex items-center justify-between mb-3">
-                <h2 class="text-base font-semibold">Kategorien im Überblick</h2>
-                <button id="clearFilterBtn" onclick="setFilter('all')" class="hidden text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:underline">
-                    Filter zurücksetzen
-                </button>
-            </div>
-            <div id="categoryCards" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
-                <!-- Dynamisch befüllt -->
-            </div>
-        </section>
-
-        <!-- Detaillierte Liste aller Vermögenswerte -->
-        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-base font-semibold">Alle Vermögenswerte</h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400" id="listSubtitle">Zeige alle Kategorien</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <div class="relative flex-1 sm:flex-initial">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="searchInput" oninput="render()" placeholder="Suchen..."
-                            class="w-full sm:w-56 pl-8 pr-3 py-1.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
-                    </div>
-                    <select id="categoryFilter" onchange="render()"
-                        class="px-3 py-1.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
-                        <option value="all">Alle</option>
-                        <option value="Bargeld">Bargeld</option>
-                        <option value="Goldbarren">Goldbarren</option>
-                        <option value="Sparkonto">Sparkonto</option>
-                        <option value="Trade Republic">Trade Republic</option>
-                        <option value="Forderungen">Forderungen</option>
-                        <option value="Sonstiges">Sonstiges</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Tabelle / Mobile-freundliche Zeilen -->
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
-                            <th class="py-3 px-4 sm:px-5 font-semibold">Bezeichnung</th>
-                            <th class="py-3 px-4 font-semibold">Kategorie</th>
-                            <th class="py-3 px-4 font-semibold hidden md:table-cell">Notiz / Details</th>
-                            <th class="py-3 px-4 font-semibold text-right">Wert (EUR)</th>
-                            <th class="py-3 px-4 sm:px-5 font-semibold text-right w-24">Aktionen</th>
-                        </tr>
-                    </thead>
-                    <tbody id="assetTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                        <!-- Dynamisch befüllt -->
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 dark:text-slate-500">
-        Hinweis: Alle Daten werden ausschließlich lokal in deinem Browser (localStorage) gespeichert. Nutze regelmäßig den <strong>JSON Export</strong>, um ein Backup zu sichern.
-    </footer>
-
-    <!-- Modal: Eintrag hinzufügen / bearbeiten -->
-    <div id="assetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-xl overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <h3 id="assetModalTitle" class="text-base font-semibold">Neuer Eintrag</h3>
-                <button onclick="closeAssetModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <form id="assetForm" onsubmit="saveAsset(event)" class="p-6 space-y-4">
-                <input type="hidden" id="assetId">
-                
-                <div>
-                    <label for="assetCategory" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Kategorie</label>
-                    <select id="assetCategory" onchange="toggleGoldFields()" required
-                        class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
-                        <option value="Bargeld">Bargeld</option>
-                        <option value="Goldbarren">Goldbarren</option>
-                        <option value="Sparkonto">Sparkonto</option>
-                        <option value="Trade Republic">Trade Republic</option>
-                        <option value="Forderungen">Forderungen</option>
-                        <option value="Sonstiges">Sonstiges</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label for="assetName" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Bezeichnung</label>
-                    <input type="text" id="assetName" required placeholder="z.B. Portemonnaie, Tagesgeld, Heraeus Barren..."
-                        class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
-                </div>
-
-                <!-- Standard Betragseingabe (für Nicht-Gold) -->
-                <div id="amountFieldGroup">
-                    <label for="assetAmount" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Wert in EUR (€)</label>
-                    <input type="number" step="0.01" min="0" id="assetAmount" placeholder="0.00"
-                        class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
-                </div>
-
-                <!-- Gold Gewichtseingabe -->
-                <div id="goldFieldGroup" class="hidden space-y-2 p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40">
-                    <div>
-                        <label for="assetGrams" class="block text-xs font-medium text-amber-800 dark:text-amber-300 mb-1">Gewicht in Gramm (g)</label>
-                        <input type="number" step="0.01" min="0" id="assetGrams" oninput="updateGoldPreview()" placeholder="z.B. 10, 20, 31.1"
-                            class="w-full px-3.5 py-2 text-sm rounded-xl border border-amber-200 dark:border-amber-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40">
-                    </div>
-                    <div class="flex items-center justify-between text-xs text-amber-700 dark:text-amber-400">
-                        <span>Berechneter Wert (<span id="modalGoldRate">85,00</span> €/g):</span>
-                        <strong id="goldValuePreview" class="font-semibold">0,00 €</strong>
-                    </div>
-                </div>
-
-                <div>
-                    <label for="assetNote" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Notiz (optional)</label>
-                    <textarea id="assetNote" rows="2" placeholder="z.B. Lagerort, Fälligkeit, Rückzahlungsdatum..."
-                        class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"></textarea>
-                </div>
-
-                <div class="pt-2 flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeAssetModal()"
-                        class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                        Abbrechen
-                    </button>
-                    <button type="submit"
-                        class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
-                        Speichern
-                    </button>
-                </div>
-            </form>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between">
+          <div class="text-sm text-slate-500 dark:text-slate-400">Aktueller Goldpreis (EUR / g)</div>
+          <span id="goldStatusBadge" class="text-xs px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            Bereit
+          </span>
         </div>
-    </div>
-
-    <!-- Modal: Globaler Goldpreis -->
-    <div id="goldPriceModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-sm shadow-xl overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <h3 class="text-base font-semibold flex items-center gap-2">
-                    <i class="fa-solid fa-coins text-amber-500"></i> Goldpreis anpassen
-                </h3>
-                <button onclick="closeGoldPriceModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <form onsubmit="saveGoldPrice(event)" class="p-6 space-y-4">
-                <p class="text-xs text-slate-500 dark:text-slate-400">
-                    Gib den aktuellen Goldpreis pro Gramm in Euro ein. Alle eingetragenen Goldbarren werden sofort neu bewertet.
-                </p>
-                <div>
-                    <label for="globalGoldPriceInput" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Preis pro Gramm (€/g)</label>
-                    <input type="number" step="0.01" min="0.01" id="globalGoldPriceInput" required
-                        class="w-full px-3.5 py-2.5 text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/40">
-                </div>
-                <div class="pt-1 flex justify-end gap-2">
-                    <button type="button" onclick="closeGoldPriceModal()"
-                        class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                        Abbrechen
-                    </button>
-                    <button type="submit"
-                        class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">
-                        Aktualisieren
-                    </button>
-                </div>
-            </form>
+        <div id="goldPriceDisplay" class="text-2xl font-bold text-amber-500 mt-1">–</div>
+        <div id="goldUpdatedDisplay" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          Noch nicht abgerufen
         </div>
-    </div>
+      </div>
 
-    <!-- Modal: Bestätigung für Reset / Löschen -->
-    <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-sm shadow-xl p-6 space-y-4">
-            <div class="flex items-start gap-3">
-                <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                </div>
-                <div>
-                    <h3 id="confirmTitle" class="text-base font-semibold">Sicher?</h3>
-                    <p id="confirmMessage" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Diese Aktion kann nicht rückgängig gemacht werden.</p>
-                </div>
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeConfirmModal()"
-                    class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    Abbrechen
-                </button>
-                <button id="confirmActionBtn"
-                    class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-sm transition">
-                    Bestätigen
-                </button>
-            </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+        <div class="text-sm text-slate-500 dark:text-slate-400">Gold-Bestand</div>
+        <div id="goldValueDisplay" class="text-2xl font-bold mt-1">0,00 €</div>
+        <div id="goldGramsDisplay" class="text-xs text-slate-500 dark:text-slate-400 mt-1">0 g erfasst</div>
+      </div>
+    </section>
+
+    <!-- Hauptbereich: Eingabe + Diagramm -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Position hinzufügen -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+        <h2 class="text-lg font-semibold">Neue Position</h2>
+        <form id="assetForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Kategorie</label>
+            <select id="category" class="w-full rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+              <option value="Bargeld">Bargeld</option>
+              <option value="Goldbarren">Goldbarren (in Gramm)</option>
+              <option value="Sparkonto">Sparkonto</option>
+              <option value="Trade Republic">Portfolio Trade Republic</option>
+              <option value="Forderungen">Forderungen</option>
+              <option value="Sonstiges">Sonstiges</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Bezeichnung</label>
+            <input id="label" type="text" placeholder="z. B. 10g Heraeus Barren" required
+              class="w-full rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label id="amountLabel" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Betrag (€)</label>
+            <input id="amount" type="number" step="0.01" min="0" placeholder="0.00" required
+              class="w-full rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm transition">
+            Hinzufügen
+          </button>
+        </form>
+
+        <!-- API-Key Einstellung (lokal) -->
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <h3 class="text-sm font-semibold">MetalpriceAPI Key (nur lokal)</h3>
+          <div class="flex gap-2">
+            <input id="apiKeyInput" type="password" placeholder="API-Key hier einfügen"
+              class="flex-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-sm" />
+            <button id="saveApiKeyBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-medium">
+              Speichern
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Wird ausschließlich in deinem Browser (<code>localStorage</code>) als <code>goldApiKey</code> gespeichert.
+          </p>
         </div>
-    </div>
+      </div>
 
-    <!-- Toast Benachrichtigung -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
-        <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5">
-            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
-            <span id="toastMessage">Gespeichert</span>
+      <!-- Diagramm -->
+      <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col">
+        <h2 class="text-lg font-semibold mb-4">Verteilung</h2>
+        <div class="relative flex-1 min-h-[260px]">
+          <canvas id="wealthChart"></canvas>
         </div>
-    </div>
+      </div>
+    </section>
 
-    <script>
-        // --- Konfiguration & Metadaten der Anlageklassen ---
-        const CATEGORIES = {
-            'Bargeld': {
-                icon: 'fa-money-bill-wave',
-                color: '#10b981', // emerald-500
-                bgClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
-                badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
-            },
-            'Goldbarren': {
-                icon: 'fa-coins',
-                color: '#f59e0b', // amber-500
-                bgClass: 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300',
-                badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
-            },
-            'Sparkonto': {
-                icon: 'fa-piggy-bank',
-                color: '#3b82f6', // blue-500
-                bgClass: 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300',
-                badgeClass: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300'
-            },
-            'Trade Republic': {
-                icon: 'fa-chart-line',
-                color: '#6366f1', // indigo-500
-                bgClass: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300',
-                badgeClass: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300'
-            },
-            'Forderungen': {
-                icon: 'fa-hand-holding-dollar',
-                color: '#ec4899', // pink-500
-                bgClass: 'bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-300',
-                badgeClass: 'bg-pink-100 text-pink-800 dark:bg-pink-900/40 dark:text-pink-300'
-            },
-            'Sonstiges': {
-                icon: 'fa-box-archive',
-                color: '#64748b', // slate-500
-                bgClass: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-                badgeClass: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200'
-            }
+    <!-- Tabelle der Positionen -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 overflow-x-auto">
+      <h2 class="text-lg font-semibold mb-4">Alle Positionen</h2>
+      <table class="w-full text-sm text-left">
+        <thead class="text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+          <tr>
+            <th class="py-2 pr-4">Kategorie</th>
+            <th class="py-2 pr-4">Bezeichnung</th>
+            <th class="py-2 pr-4 text-right">Menge / Betrag</th>
+            <th class="py-2 pr-4 text-right">Aktueller Wert</th>
+            <th class="py-2 text-right">Aktion</th>
+          </tr>
+        </thead>
+        <tbody id="assetTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'vermoegen_assets_v1';
+    const API_KEY_STORAGE = 'goldApiKey';
+    const GOLD_CACHE_STORAGE = 'goldPriceCache';
+
+    let assets = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let chart = null;
+
+    const eurFormat = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+
+    function getCachedGold() {
+      try {
+        return JSON.parse(localStorage.getItem(GOLD_CACHE_STORAGE) || 'null');
+      } catch {
+        return null;
+      }
+    }
+
+    function setGoldBadge(text, colorClass) {
+      const badge = document.getElementById('goldStatusBadge');
+      badge.textContent = text;
+      badge.className = `text-xs px-2 py-0.5 rounded-full ${colorClass}`;
+    }
+
+    function updateGoldUI(cache) {
+      const priceEl = document.getElementById('goldPriceDisplay');
+      const updatedEl = document.getElementById('goldUpdatedDisplay');
+      if (cache && cache.pricePerGram) {
+        priceEl.textContent = `${eurFormat.format(cache.pricePerGram)} / g`;
+        const dt = cache.updatedAt ? new Date(cache.updatedAt).toLocaleString('de-DE') : cache.date;
+        updatedEl.textContent = `Zuletzt aktualisiert: ${dt}`;
+      } else {
+        priceEl.textContent = '–';
+        updatedEl.textContent = 'Kein Preis im Cache';
+      }
+    }
+
+    async function fetchDailyGoldPriceEUR(force = false) {
+      const apiKey = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+      const cached = getCachedGold();
+      const today = new Date().toISOString().slice(0, 10);
+
+      if (!force && cached && cached.date === today && cached.pricePerGram) {
+        setGoldBadge('Heute aktuell (Cache)', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300');
+        updateGoldUI(cached);
+        return cached.pricePerGram;
+      }
+
+      if (!apiKey) {
+        setGoldBadge('Kein API-Key', 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300');
+        updateGoldUI(cached);
+        return cached ? cached.pricePerGram : 0;
+      }
+
+      try {
+        setGoldBadge('Lädt…', 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300');
+        const url = `https://api.metalpriceapi.com/v1/latest?api_key=${encodeURIComponent(apiKey)}&base=EUR&currencies=XAU`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (!data || data.success === false || !data.rates || !data.rates.XAU) {
+          throw new Error(data?.error?.info || 'Ungültige API-Antwort');
+        }
+
+        const eurPerOunce = 1 / data.rates.XAU;
+        const eurPerGram = eurPerOunce / 31.1035;
+
+        const newCache = {
+          date: today,
+          pricePerGram: eurPerGram,
+          updatedAt: new Date().toISOString()
         };
+        localStorage.setItem(GOLD_CACHE_STORAGE, JSON.stringify(newCache));
+        setGoldBadge('Live aktualisiert', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300');
+        updateGoldUI(newCache);
+        render();
+        return eurPerGram;
+      } catch (err) {
+        console.error('Goldpreis-Fehler:', err);
+        setGoldBadge('API-Fehler', 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300');
+        document.getElementById('goldUpdatedDisplay').textContent = `Fehler: ${err.message}`;
+        return cached ? cached.pricePerGram : 0;
+      }
+    }
 
-        const STORAGE_KEY = 'vermoegens_tracker_data_v1';
-        const THEME_KEY = 'vermoegens_tracker_theme';
+    function saveAssets() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(assets));
+    }
 
-        // Standard-Beispieldaten beim ersten Öffnen
-        const DEFAULT_DATA = {
-            goldPricePerGram: 85.00,
-            assets: [
-                { id: 'ex-1', category: 'Bargeld', name: 'Portemonnaie & Notgroschen', amount: 500, grams: 0, note: 'Zuhause / Tresor' },
-                { id: 'ex-2', category: 'Goldbarren', name: '20g Feingoldbarren (Heraeus)', amount: 0, grams: 20, note: '999.9 Feingold im Schließfach' },
-                { id: 'ex-3', category: 'Sparkonto', name: 'Tagesgeldkonto', amount: 10000, grams: 0, note: 'Eiserne Reserve' },
-                { id: 'ex-4', category: 'Trade Republic', name: 'ETF- & Aktien-Portfolio', amount: 15000, grams: 0, note: 'MSCI World + Verrechnungskonto' },
-                { id: 'ex-5', category: 'Forderungen', name: 'Privatdarlehen Max', amount: 250, grams: 0, note: 'Rückzahlung nächster Monat' }
-            ]
-        };
+    function getCurrentGoldPrice() {
+      const cached = getCachedGold();
+      return cached && cached.pricePerGram ? cached.pricePerGram : 0;
+    }
 
-        let state = loadState();
-        let wealthChartInstance = null;
-        let pendingConfirmCallback = null;
+    function render() {
+      const tbody = document.getElementById('assetTableBody');
+      tbody.innerHTML = '';
 
-        // --- Initialisierung ---
-        window.addEventListener('DOMContentLoaded', () => {
-            initTheme();
+      const goldPrice = getCurrentGoldPrice();
+      let total = 0;
+      let totalGoldGrams = 0;
+      let totalGoldValue = 0;
+      const byCategory = {};
+
+      assets.forEach((item, index) => {
+        const value = item.category === 'Goldbarren' ? item.amount * goldPrice : item.amount;
+        total += value;
+        byCategory[item.category] = (byCategory[item.category] || 0) + value;
+
+        if (item.category === 'Goldbarren') {
+          totalGoldGrams += item.amount;
+          totalGoldValue += value;
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2.5 pr-4 font-medium">${item.category}</td>
+          <td class="py-2.5 pr-4">${item.label}</td>
+          <td class="py-2.5 pr-4 text-right">${item.category === 'Goldbarren' ? `${item.amount.toLocaleString('de-DE')} g` : eurFormat.format(item.amount)}</td>
+          <td class="py-2.5 pr-4 text-right font-semibold">${eurFormat.format(value)}</td>
+          <td class="py-2.5 text-right">
+            <button onclick="removeAsset(${index})" class="text-rose-500 hover:text-rose-600 text-xs font-medium">Löschen</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('totalWealth').textContent = eurFormat.format(total);
+      document.getElementById('goldValueDisplay').textContent = eurFormat.format(totalGoldValue);
+      document.getElementById('goldGramsDisplay').textContent = `${totalGoldGrams.toLocaleString('de-DE')} g erfasst`;
+
+      renderChart(byCategory);
+    }
+
+    function renderChart(byCategory) {
+      const ctx = document.getElementById('wealthChart').getContext('2d');
+      const labels = Object.keys(byCategory);
+      const values = Object.values(byCategory);
+
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels.length ? labels : ['Keine Daten'],
+          datasets: [{
+            data: values.length ? values : [1],
+            backgroundColor: values.length
+              ? ['#10b981', '#f59e0b', '#3b82f6', '#8b5cf6', '#ec4899', '#64748b']
+              : ['#334155'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: document.documentElement.classList.contains('dark') ? '#e2e8f0' : '#1e293b' }
+            }
+          }
+        }
+      });
+    }
+
+    window.removeAsset = function(index) {
+      assets.splice(index, 1);
+      saveAssets();
+      render();
+    };
+
+    document.getElementById('category').addEventListener('change', (e) => {
+      document.getElementById('amountLabel').textContent =
+        e.target.value === 'Goldbarren' ? 'Gewicht (Gramm)' : 'Betrag (€)';
+    });
+
+    document.getElementById('assetForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const category = document.getElementById('category').value;
+      const label = document.getElementById('label').value.trim();
+      const amount = parseFloat(document.getElementById('amount').value);
+      if (!label || isNaN(amount) || amount < 0) return;
+
+      assets.push({ category, label, amount });
+      saveAssets();
+      e.target.reset();
+      document.getElementById('amountLabel').textContent = 'Betrag (€)';
+      render();
+    });
+
+    document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      localStorage.setItem(API_KEY_STORAGE, val);
+      fetchDailyGoldPriceEUR(true);
+    });
+
+    document.getElementById('refreshGoldBtn').addEventListener('click', () => {
+      fetchDailyGoldPriceEUR(true);
+    });
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      render();
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(assets, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `vermoegen-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    });
+
+    document.getElementById('importInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed)) {
+            assets = parsed;
+            saveAssets();
             render();
-        });
-
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return structuredClone(DEFAULT_DATA);
-                const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed.assets)) return structuredClone(DEFAULT_DATA);
-                return {
-                    goldPricePerGram: Number(parsed.goldPricePerGram) || 85.00,
-                    assets: parsed.assets
-                };
-            } catch (e) {
-                console.error('Fehler beim Laden aus localStorage:', e);
-                return structuredClone(DEFAULT_DATA);
-            }
+          }
+        } catch {
+          alert('Ungültige JSON-Datei.');
         }
+      };
+      reader.readAsText(file);
+    });
 
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                showToast('Speicherfehler im Browser', true);
-            }
-        }
-
-        // --- Hilfsfunktionen ---
-        function formatEUR(value) {
-            return new Intl.NumberFormat('de-DE', {
-                style: 'currency',
-                currency: 'EUR'
-            }).format(value || 0);
-        }
-
-        function formatNumber(value, decimals = 2) {
-            return new Intl.NumberFormat('de-DE', {
-                minimumFractionDigits: decimals,
-                maximumFractionDigits: decimals
-            }).format(value || 0);
-        }
-
-        function getAssetValue(asset) {
-            if (asset.category === 'Goldbarren') {
-                return (Number(asset.grams) || 0) * (Number(state.goldPricePerGram) || 0);
-            }
-            return Number(asset.amount) || 0;
-        }
-
-        function escapeHTML(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        function showToast(message, isError = false) {
-            const toast = document.getElementById('toast');
-            const icon = document.getElementById('toastIcon');
-            document.getElementById('toastMessage').textContent = message;
-            icon.className = isError
-                ? 'fa-solid fa-circle-exclamation text-rose-400'
-                : 'fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600';
-            toast.classList.remove('hidden');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
-        }
-
-        // --- Dark / Light Mode ---
-        function initTheme() {
-            const saved = localStorage.getItem(THEME_KEY);
-            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const isDark = saved ? saved === 'dark' : prefersDark;
-            document.documentElement.classList.toggle('dark', isDark);
-            document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-        }
-
-        function toggleTheme() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-            document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-            renderChart(); // Legende/Tooltip Kontrast anpassen
-        }
-
-        // --- Haupt-Render-Funktion ---
-        function render() {
-            // Goldpreis im Header
-            document.getElementById('headerGoldPrice').textContent = `${formatNumber(state.goldPricePerGram)} €/g`;
-
-            // Summen pro Kategorie berechnen
-            const totalsByCategory = {};
-            Object.keys(CATEGORIES).forEach(cat => totalsByCategory[cat] = 0);
-
-            let grandTotal = 0;
-            state.assets.forEach(asset => {
-                const val = getAssetValue(asset);
-                grandTotal += val;
-                if (totalsByCategory[asset.category] !== undefined) {
-                    totalsByCategory[asset.category] += val;
-                } else {
-                    totalsByCategory['Sonstiges'] += val;
-                }
-            });
-
-            // Gesamtvermögen KPI aktualisieren
-            document.getElementById('totalWealth').textContent = formatEUR(grandTotal);
-            document.getElementById('totalAssetsCount').textContent = `${state.assets.length} ${state.assets.length === 1 ? 'Eintrag' : 'Einträge'}`;
-
-            // Kategorie-Karten rendern
-            const activeFilter = document.getElementById('categoryFilter').value;
-            const cardsContainer = document.getElementById('categoryCards');
-            cardsContainer.innerHTML = Object.entries(CATEGORIES).map(([cat, meta]) => {
-                const catTotal = totalsByCategory[cat] || 0;
-                const pct = grandTotal > 0 ? (catTotal / grandTotal * 100) : 0;
-                const isSelected = activeFilter === cat;
-                return `
-                    <button onclick="setFilter('${cat}')"
-                        class="text-left p-4 rounded-2xl border transition shadow-sm bg-white dark:bg-slate-900 ${
-                            isSelected
-                                ? 'border-emerald-500 ring-2 ring-emerald-500/20'
-                                : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-                        }">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm ${meta.bgClass}">
-                                <i class="fa-solid ${meta.icon}"></i>
-                            </span>
-                            <span class="text-[11px] font-medium text-slate-400">${formatNumber(pct, 1)}%</span>
-                        </div>
-                        <div class="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">${cat}</div>
-                        <div class="text-sm sm:text-base font-bold mt-0.5 truncate">${formatEUR(catTotal)}</div>
-                    </button>
-                `;
-            }).join('');
-
-            // Filter-Hinweis
-            document.getElementById('clearFilterBtn').classList.toggle('hidden', activeFilter === 'all');
-            document.getElementById('listSubtitle').textContent = activeFilter === 'all'
-                ? 'Zeige alle Kategorien'
-                : `Gefiltert nach: ${activeFilter}`;
-
-            // Gefilterte Tabelle rendern
-            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
-            const filtered = state.assets
-                .filter(a => activeFilter === 'all' || a.category === activeFilter)
-                .filter(a => {
-                    if (!searchQuery) return true;
-                    return (a.name || '').toLowerCase().includes(searchQuery) ||
-                           (a.note || '').toLowerCase().includes(searchQuery) ||
-                           (a.category || '').toLowerCase().includes(searchQuery);
-                })
-                .sort((a, b) => getAssetValue(b) - getAssetValue(a));
-
-            const tbody = document.getElementById('assetTableBody');
-            if (filtered.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="py-10 px-4 text-center text-slate-400 text-sm">
-                            Keine passenden Einträge gefunden.
-                        </td>
-                    </tr>
-                `;
-            } else {
-                tbody.innerHTML = filtered.map(asset => {
-                    const meta = CATEGORIES[asset.category] || CATEGORIES['Sonstiges'];
-                    const value = getAssetValue(asset);
-                    const detailText = asset.category === 'Goldbarren'
-                        ? `${formatNumber(asset.grams)} g × ${formatNumber(state.goldPricePerGram)} €/g${asset.note ? ' · ' + asset.note : ''}`
-                        : (asset.note || '–');
-
-                    return `
-                        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
-                            <td class="py-3.5 px-4 sm:px-5 font-medium text-slate-900 dark:text-slate-100">
-                                <div class="flex items-center gap-3">
-                                    <span class="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center text-xs ${meta.bgClass}">
-                                        <i class="fa-solid ${meta.icon}"></i>
-                                    </span>
-                                    <div>
-                                        <div>${escapeHTML(asset.name)}</div>
-                                        <div class="text-xs font-normal text-slate-400 md:hidden mt-0.5">${escapeHTML(detailText)}</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="py-3.5 px-4 whitespace-nowrap">
-                                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${meta.badgeClass}">
-                                    ${escapeHTML(asset.category)}
-                                </span>
-                            </td>
-                            <td class="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400 hidden md:table-cell max-w-xs truncate">
-                                ${escapeHTML(detailText)}
-                            </td>
-                            <td class="py-3.5 px-4 text-right font-semibold whitespace-nowrap">
-                                ${formatEUR(value)}
-                            </td>
-                            <td class="py-3.5 px-4 sm:px-5 text-right whitespace-nowrap">
-                                <button onclick="openAssetModal('${asset.id}')" title="Bearbeiten"
-                                    class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition">
-                                    <i class="fa-solid fa-pen-to-square"></i>
-                                </button>
-                                <button onclick="confirmDelete('${asset.id}')" title="Löschen"
-                                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-            }
-
-            renderChart(totalsByCategory, grandTotal);
-        }
-
-        function setFilter(cat) {
-            const select = document.getElementById('categoryFilter');
-            select.value = select.value === cat ? 'all' : cat;
-            render();
-        }
-
-        // --- Chart.js Donut Diagramm ---
-        function renderChart(totalsByCategory, grandTotal) {
-            if (!totalsByCategory) {
-                totalsByCategory = {};
-                Object.keys(CATEGORIES).forEach(cat => totalsByCategory[cat] = 0);
-                grandTotal = 0;
-                state.assets.forEach(a => {
-                    const v = getAssetValue(a);
-                    grandTotal += v;
-                    totalsByCategory[a.category] = (totalsByCategory[a.category] || 0) + v;
-                });
-            }
-
-            const labels = [];
-            const data = [];
-            const colors = [];
-
-            Object.entries(CATEGORIES).forEach(([cat, meta]) => {
-                const val = totalsByCategory[cat] || 0;
-                if (val > 0) {
-                    labels.push(cat);
-                    data.push(val);
-                    colors.push(meta.color);
-                }
-            });
-
-            const emptyMsg = document.getElementById('emptyChartMessage');
-            const legendContainer = document.getElementById('chartLegend');
-            const isDark = document.documentElement.classList.contains('dark');
-
-            if (grandTotal <= 0) {
-                emptyMsg.classList.remove('hidden');
-                legendContainer.innerHTML = '<p class="text-xs text-slate-400">Füge Einträge hinzu, um die Aufteilung zu sehen.</p>';
-                if (wealthChartInstance) {
-                    wealthChartInstance.destroy();
-                    wealthChartInstance = null;
-                }
-                return;
-            } else {
-                emptyMsg.classList.add('hidden');
-            }
-
-            // Eigene übersichtliche Legende
-            legendContainer.innerHTML = labels.map((label, i) => {
-                const pct = (data[i] / grandTotal * 100);
-                return `
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${colors[i]}"></span>
-                            <span class="truncate text-slate-700 dark:text-slate-200 font-medium">${label}</span>
-                        </div>
-                        <div class="text-right shrink-0">
-                            <span class="font-semibold text-slate-900 dark:text-white">${formatNumber(pct, 1)}%</span>
-                            <span class="text-xs text-slate-400 ml-1">(${formatEUR(data[i])})</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            const ctx = document.getElementById('wealthChart').getContext('2d');
-            if (wealthChartInstance) {
-                wealthChartInstance.destroy();
-            }
-
-            wealthChartInstance = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        data: data,
-                        backgroundColor: colors,
-                        borderColor: isDark ? '#0f172a' : '#ffffff',
-                        borderWidth: 3,
-                        hoverOffset: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '68%',
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: isDark ? '#1e293b' : '#0f172a',
-                            padding: 10,
-                            cornerRadius: 10,
-                            callbacks: {
-                                label: function(context) {
-                                    const val = context.raw;
-                                    const pct = grandTotal > 0 ? (val / grandTotal * 100).toFixed(1) : 0;
-                                    return ` ${formatEUR(val)} (${pct}%)`;
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        // --- Modal: Eintrag hinzufügen / bearbeiten ---
-        function openAssetModal(id = null) {
-            document.getElementById('assetForm').reset();
-            document.getElementById('assetId').value = '';
-            document.getElementById('modalGoldRate').textContent = formatNumber(state.goldPricePerGram);
-
-            if (id) {
-                const asset = state.assets.find(a => a.id === id);
-                if (!asset) return;
-                document.getElementById('assetModalTitle').textContent = 'Eintrag bearbeiten';
-                document.getElementById('assetId').value = asset.id;
-                document.getElementById('assetCategory').value = asset.category;
-                document.getElementById('assetName').value = asset.name;
-                document.getElementById('assetAmount').value = asset.amount || '';
-                document.getElementById('assetGrams').value = asset.grams || '';
-                document.getElementById('assetNote').value = asset.note || '';
-            } else {
-                document.getElementById('assetModalTitle').textContent = 'Neuer Eintrag';
-            }
-
-            toggleGoldFields();
-            updateGoldPreview();
-            document.getElementById('assetModal').classList.remove('hidden');
-        }
-
-        function closeAssetModal() {
-            document.getElementById('assetModal').classList.add('hidden');
-        }
-
-        function toggleGoldFields() {
-            const isGold = document.getElementById('assetCategory').value === 'Goldbarren';
-            document.getElementById('goldFieldGroup').classList.toggle('hidden', !isGold);
-            document.getElementById('amountFieldGroup').classList.toggle('hidden', isGold);
-            document.getElementById('assetGrams').required = isGold;
-            document.getElementById('assetAmount').required = !isGold;
-        }
-
-        function updateGoldPreview() {
-            const grams = parseFloat(document.getElementById('assetGrams').value) || 0;
-            const value = grams * (Number(state.goldPricePerGram) || 0);
-            document.getElementById('goldValuePreview').textContent = formatEUR(value);
-        }
-
-        function saveAsset(event) {
-            event.preventDefault();
-            const id = document.getElementById('assetId').value;
-            const category = document.getElementById('assetCategory').value;
-            const name = document.getElementById('assetName').value.trim();
-            const isGold = category === 'Goldbarren';
-            const amount = isGold ? 0 : (parseFloat(document.getElementById('assetAmount').value) || 0);
-            const grams = isGold ? (parseFloat(document.getElementById('assetGrams').value) || 0) : 0;
-            const note = document.getElementById('assetNote').value.trim();
-
-            if (id) {
-                const index = state.assets.findIndex(a => a.id === id);
-                if (index !== -1) {
-                    state.assets[index] = { id, category, name, amount, grams, note };
-                    showToast('Eintrag aktualisiert');
-                }
-            } else {
-                const newId = 'asset-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-                state.assets.push({ id: newId, category, name, amount, grams, note });
-                showToast('Eintrag hinzugefügt');
-            }
-
-            saveState();
-            closeAssetModal();
-            render();
-        }
-
-        // --- Modal: Goldpreis ---
-        function openGoldPriceModal() {
-            document.getElementById('globalGoldPriceInput').value = state.goldPricePerGram;
-            document.getElementById('goldPriceModal').classList.remove('hidden');
-        }
-
-        function closeGoldPriceModal() {
-            document.getElementById('goldPriceModal').classList.add('hidden');
-        }
-
-        function saveGoldPrice(event) {
-            event.preventDefault();
-            const val = parseFloat(document.getElementById('globalGoldPriceInput').value);
-            if (isNaN(val) || val <= 0) return;
-            state.goldPricePerGram = val;
-            saveState();
-            closeGoldPriceModal();
-            render();
-            showToast(`Goldpreis auf ${formatNumber(val)} €/g aktualisiert`);
-        }
-
-        // --- Löschen & Reset ---
-        function openConfirmModal(title, message, btnText, onConfirm) {
-            document.getElementById('confirmTitle').textContent = title;
-            document.getElementById('confirmMessage').textContent = message;
-            const btn = document.getElementById('confirmActionBtn');
-            btn.textContent = btnText;
-            pendingConfirmCallback = onConfirm;
-            btn.onclick = () => {
-                if (pendingConfirmCallback) pendingConfirmCallback();
-                closeConfirmModal();
-            };
-            document.getElementById('confirmModal').classList.remove('hidden');
-        }
-
-        function closeConfirmModal() {
-            document.getElementById('confirmModal').classList.add('hidden');
-            pendingConfirmCallback = null;
-        }
-
-        function confirmDelete(id) {
-            const asset = state.assets.find(a => a.id === id);
-            if (!asset) return;
-            openConfirmModal(
-                'Eintrag löschen?',
-                `Möchtest du "${asset.name}" wirklich unwiderruflich entfernen?`,
-                'Löschen',
-                () => {
-                    state.assets = state.assets.filter(a => a.id !== id);
-                    saveState();
-                    render();
-                    showToast('Eintrag gelöscht');
-                }
-            );
-        }
-
-        function openResetModal() {
-            openConfirmModal(
-                'Alle Daten zurücksetzen?',
-                'Damit werden alle deine eigenen Einträge gelöscht und die Standard-Beispieldaten wiederhergestellt.',
-                'Zurücksetzen',
-                () => {
-                    state = structuredClone(DEFAULT_DATA);
-                    saveState();
-                    document.getElementById('categoryFilter').value = 'all';
-                    document.getElementById('searchInput').value = '';
-                    render();
-                    showToast('Daten zurückgesetzt');
-                }
-            );
-        }
-
-        // --- JSON Export & Import ---
-        function exportData() {
-            const dataStr = JSON.stringify(state, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const date = new Date().toISOString().slice(0, 10);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `vermoegens-tracker-backup-${date}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('JSON-Backup heruntergeladen');
-        }
-
-        function importData(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (!parsed || !Array.isArray(parsed.assets)) {
-                        throw new Error('Ungültiges Format');
-                    }
-                    state = {
-                        goldPricePerGram: Number(parsed.goldPricePerGram) || 85.00,
-                        assets: parsed.assets
-                    };
-                    saveState();
-                    render();
-                    showToast('Backup erfolgreich importiert');
-                } catch (err) {
-                    showToast('Fehler: Ungültige JSON-Datei', true);
-                } finally {
-                    event.target.value = '';
-                }
-            };
-            reader.readAsText(file);
-        }
-    </script>
+    // Initialisierung
+    document.getElementById('apiKeyInput').value = localStorage.getItem(API_KEY_STORAGE) || '';
+    updateGoldUI(getCachedGold());
+    render();
+    fetchDailyGoldPriceEUR(false);
+  </script>
 </body>
 </html>
